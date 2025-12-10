@@ -23,9 +23,11 @@ import com.fastfood.fastfoodservice.service.PedidoService;
 public class Controller {
      @Autowired
     private PedidoService service;
+    @Autowired
+    private PedidoService pedidoService;
 
     @PostMapping
-    public ResponseEntity<?> register(@RequestBody Pedido pedido) {
+    public ResponseEntity<?> registrar(@RequestBody Pedido pedido) {
         try{
             Pedido creado = service.registrarPedido(pedido);
             return ResponseEntity.ok(creado);
@@ -35,7 +37,7 @@ public class Controller {
     }
 
     @GetMapping
-    public ResponseEntity<?> listAll() {
+    public ResponseEntity<?> listarTodos() {
         try{
             return ResponseEntity.ok(service.listarPedidos());
         } catch (IllegalArgumentException e){
@@ -44,7 +46,7 @@ public class Controller {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> searchById(@PathVariable int id) {
+    public ResponseEntity<?> buscarporId(@PathVariable int id) {
         Pedido pedido = service.encontrarPedido(id);
 
         if (pedido == null) {
@@ -55,7 +57,7 @@ public class Controller {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> cancelById(@PathVariable int id) {
+    public ResponseEntity<?> cancelarporId(@PathVariable int id) {
         Pedido pedido = service.cancelarPedido(id);
 
         if (pedido == null) {
@@ -70,7 +72,7 @@ public class Controller {
     }
 
     @PostMapping("/despachar")
-    public ResponseEntity<?> dispatch() {
+    public ResponseEntity<?> dispachar() {
         try {
             Pedido pedido = service.despacharPedido();
 
@@ -86,13 +88,14 @@ public class Controller {
     }
 
     @GetMapping("/estadisticas")
-    public ResponseEntity<?> stats() {
+    public ResponseEntity<?> estadisticas() {
         return ResponseEntity.ok(service.mostrarEstadisticas());
     }
 
     @GetMapping("/total-recursivo")
     public ResponseEntity<?> total() {
-        return ResponseEntity.ok(service.calcularTotal());
+        pedidoService = pedidoService;
+        return ResponseEntity.ok(pedidoService.calcularTotalRecursivo(pedidoService.getListaPedidos().getHead()));
     }
 
     @PostMapping("/rollback")

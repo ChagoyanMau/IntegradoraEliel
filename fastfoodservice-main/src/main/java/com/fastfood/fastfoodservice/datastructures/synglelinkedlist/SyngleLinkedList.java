@@ -69,14 +69,5 @@ public class SyngleLinkedList {
         return head;
     }
 
-    public double montoTotalRecursivo() {
-        return montoTotalRecursivo(head);
-    }
 
-    private double montoTotalRecursivo(ListNode actual) {
-        if (actual == null) {
-            return 0; 
-        }
-        return actual.data.getMonto() + montoTotalRecursivo(actual.next);
-    }
 }

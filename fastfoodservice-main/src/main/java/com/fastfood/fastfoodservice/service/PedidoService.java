@@ -11,9 +11,34 @@ import com.fastfood.fastfoodservice.datastructures.synglelinkedlist.ListNode;
 import com.fastfood.fastfoodservice.datastructures.synglelinkedlist.SyngleLinkedList;
 import com.fastfood.fastfoodservice.model.HistorialOperacion;
 import com.fastfood.fastfoodservice.model.Pedido;
+import com.fastfood.fastfoodservice.datastructures.synglelinkedlist.ListNode;
 
 @Service
 public class PedidoService {
+    public SyngleLinkedList getListaPedidos() {
+        return listaPedidos;
+    }
+
+    public void setListaPedidos(SyngleLinkedList listaPedidos) {
+        this.listaPedidos = listaPedidos;
+    }
+
+    public ArrayQueue getColaPedidos() {
+        return colaPedidos;
+    }
+
+    public void setColaPedidos(ArrayQueue colaPedidos) {
+        this.colaPedidos = colaPedidos;
+    }
+
+    public ArrayStack getHistorial() {
+        return historial;
+    }
+
+    public void setHistorial(ArrayStack historial) {
+        this.historial = historial;
+    }
+
     private SyngleLinkedList listaPedidos;
     private ArrayQueue colaPedidos;
     private ArrayStack historial;
@@ -98,6 +123,7 @@ public class PedidoService {
         }
 
         pedido.setEstado("CANCELADO");
+        listaPedidos.removeById(requestId);
         colaPedidos.removeById(requestId);
 
         historial.push(
@@ -150,7 +176,7 @@ public class PedidoService {
 
     public Map<String, Object> mostrarEstadisticas() {
         int totalPedidos = 0;
-        double totalMonto = listaPedidos.montoTotalRecursivo();
+        double totalMonto = calcularTotalRecursivo(listaPedidos.getHead());
         int totalRegistrados = 0;
         int totalDespachados = 0;
         int totalCancelados = 0;
@@ -186,10 +212,12 @@ public class PedidoService {
         return resultado;
     }
 
-    public String calcularTotal() {
-        double total = listaPedidos.montoTotalRecursivo();
 
-        return "El total es de: " + total;
+    public double calcularTotalRecursivo(ListNode actual) {
+        if (actual == null) {
+            return 0;
+        }
+        return actual.getData().getMonto() + calcularTotalRecursivo(actual.getNext());
     }
 
     public HistorialOperacion rollback() {
@@ -197,7 +225,6 @@ public class PedidoService {
             return null;
         }
 
-        // Obtener la última operación del historial
         HistorialOperacion op = historial.pop();
 
         Pedido antes = op.getPedidoAntes();
